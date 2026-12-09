@@ -335,5 +335,22 @@ and the result will be:
 
 > All previous patterns can be used with negation operator `!`
 
+## Behavior notes
+- Filtering an object requires a dense array of string fields. Primitives and batches without object items pass through without validating fields.
+- An empty field array returns an empty object for each filtered object.
+- When several fields match a property, the **last** matching field wins.
+- Circular references are dropped from the result (never returned unfiltered).
+- `__proto__`, `constructor` and `prototype` keys are never copied to the result.
+- Buffers and typed arrays with enumerable entries are filtered by index. Dates and empty objects and arrays are kept as single values.
+- Rules match flattened property names. Dotted and bracket paths are rebuilt using the same path conventions as 1.0.17.
+- Path aliases can read own enumerable leaves. Array lengths are determined by selected indices.
+- Patterns with multiple wildcard groups check each key offset once per pattern token.
+
+## Runtime support
+The npm package supports Node.js 12 and npm 6 or later. Building and testing this repository requires Node.js 22.12+ on a version supported by Vitest.
+
+## Browser
+`dist/floppy-filter.min.js` is a UMD bundle, exposed as `window.floppyFilter`.
+
 **License**
 MIT
