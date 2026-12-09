@@ -23,4 +23,7 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run build
-      - run: npm stage publish --access public --provenance
+      # Publish to npm
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
