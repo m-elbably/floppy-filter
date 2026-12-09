@@ -1,8 +1,10 @@
-const chai = require('chai');
-const { filterObject, filterObjects } = require('../src/index');
-const objects = require('./data');
+import { describe, expect, it } from 'vitest';
+import { createRequire } from 'node:module';
+// src/ is CommonJS: load it with Node's require so tests and src share one module instance
+const require = createRequire(import.meta.url);
+const { filterObject, filterObjects } = require('../src/index.js');
+const objects = require('./data.js');
 
-const { expect } = chai;
 const object = objects[0];
 
 describe('Test object filtering (whole set)', () => {
@@ -20,7 +22,8 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
+    expect(result)
+      .to.be.an('object')
       .and.include.all.keys(...fields);
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
   });
@@ -29,9 +32,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'address.city'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('address')
-      .with.own.property('city');
+    expect(result).to.be.an('object').and.own.property('address').with.own.property('city');
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.address)).to.have.lengthOf(1);
@@ -41,7 +42,8 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'address.*'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
+    expect(result)
+      .to.be.an('object')
       .and.own.property('address')
       .that.include.all.keys('country', 'city', 'street');
 
@@ -53,12 +55,12 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'address.**'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
+    expect(result)
+      .to.be.an('object')
       .and.own.property('address')
       .that.include.all.keys('country', 'city', 'street', 'location');
 
-    expect(result.address.location)
-      .to.include.all.keys('lat', 'lng');
+    expect(result.address.location).to.include.all.keys('lat', 'lng');
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.address)).to.have.lengthOf(4);
@@ -68,9 +70,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'friends.0.id'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('friends')
-      .and.to.have.lengthOf(1);
+    expect(result).to.be.an('object').and.own.property('friends').and.to.have.lengthOf(1);
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.friends[0])).to.have.lengthOf(1);
@@ -81,9 +81,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'friends.0.*'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('friends')
-      .and.to.have.lengthOf(1);
+    expect(result).to.be.an('object').and.own.property('friends').and.to.have.lengthOf(1);
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.friends[0])).to.have.lengthOf(2);
@@ -94,9 +92,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'friends.0.**'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('friends')
-      .and.to.have.lengthOf(1);
+    expect(result).to.be.an('object').and.own.property('friends').and.to.have.lengthOf(1);
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.friends[0])).to.have.lengthOf(3);
@@ -108,9 +104,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'friends.*.id'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('friends')
-      .and.to.have.lengthOf(3);
+    expect(result).to.be.an('object').and.own.property('friends').and.to.have.lengthOf(3);
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.friends[0])).to.have.lengthOf(1);
@@ -121,9 +115,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'friends.*.*'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('friends')
-      .and.to.have.lengthOf(3);
+    expect(result).to.be.an('object').and.own.property('friends').and.to.have.lengthOf(3);
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.friends[0])).to.have.lengthOf(2);
@@ -134,9 +126,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', 'friends.**'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('friends')
-      .and.to.have.lengthOf(3);
+    expect(result).to.be.an('object').and.own.property('friends').and.to.have.lengthOf(3);
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.friends[0])).to.have.lengthOf(3);
@@ -148,9 +138,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', '*.first'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('name')
-      .and.to.include.all.keys(['first']);
+    expect(result).to.be.an('object').and.own.property('name').and.to.include.all.keys(['first']);
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.name)).to.have.lengthOf(1);
@@ -160,9 +148,7 @@ describe('Test object filtering (subset)', () => {
     const fields = ['_id', 'guid', '**.name'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('friends')
-      .and.to.have.lengthOf(3);
+    expect(result).to.be.an('object').and.own.property('friends').and.to.have.lengthOf(3);
 
     expect(Object.keys(result)).to.have.lengthOf(fields.length);
     expect(Object.keys(result.friends[0])).to.have.lengthOf(1);
@@ -183,54 +169,47 @@ describe('Test object filtering (negation)', () => {
     const fields = ['*', '!guid'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.not.have.property('guid');
+    expect(result).to.be.an('object').and.not.have.property('guid');
   });
 
   it('Should return a new object with "address" property', async () => {
     const fields = ['*', '!address'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('address');
+    expect(result).to.be.an('object').and.own.property('address');
   });
 
   it('Should return a new object without "address.county" property', async () => {
     const fields = ['*', '!address.country'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.own.property('address')
-      .and.not.have.property('country');
+    expect(result).to.be.an('object').and.own.property('address').and.not.have.property('country');
   });
 
   it('Should return a new object with only "address.location" property', async () => {
     const fields = ['*', '!address.*'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
+    expect(result)
+      .to.be.an('object')
       .and.own.property('address')
       .and.not.include.all.keys(['country', 'city', 'street']);
 
-    expect(result).to.have.own.property('address')
-      .and.own.property('location');
+    expect(result).to.have.own.property('address').and.own.property('location');
   });
 
   it('Should return a new object without "address" property', async () => {
     const fields = ['*', '!address.**'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.not.have.own.property('address');
+    expect(result).to.be.an('object').and.not.have.own.property('address');
   });
 
   it('Should return a new object with all properties and "address" property includes only "country"', async () => {
     const fields = ['*', '!address.**', 'address.country'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.have.own.property('address')
-      .have.own.property('country');
+    expect(result).to.be.an('object').and.have.own.property('address').have.own.property('country');
     expect(Object.keys(result.address)).to.have.lengthOf(1);
   });
 
@@ -246,16 +225,14 @@ describe('Test object filtering (negation)', () => {
     const fields = ['*', '!range.*'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.not.have.own.property('range');
+    expect(result).to.be.an('object').and.not.have.own.property('range');
   });
 
   it('Should return a new object with "friends" array item 0 includes only complex objects or arrays', async () => {
     const fields = ['*', '!friends.0.*'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.have.own.property('friends');
+    expect(result).to.be.an('object').and.have.own.property('friends');
     expect(result.friends[0]).to.have.own.property('details');
     expect(Object.keys(result.friends[0])).to.have.lengthOf(1);
   });
@@ -264,8 +241,7 @@ describe('Test object filtering (negation)', () => {
     const fields = ['*', '!friends.0.**'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
-      .and.have.own.property('friends');
+    expect(result).to.be.an('object').and.have.own.property('friends');
     expect(result.friends[0]).to.be.equal(undefined);
   });
 
@@ -273,7 +249,8 @@ describe('Test object filtering (negation)', () => {
     const fields = ['*', '!**.**'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
+    expect(result)
+      .to.be.an('object')
       .and.not.include.all.keys(['name', 'address', 'tags', 'range', 'friends']);
   });
 
@@ -281,7 +258,8 @@ describe('Test object filtering (negation)', () => {
     const fields = ['*', '!*'];
     const result = filterObject(object, fields);
 
-    expect(result).to.be.an('object')
+    expect(result)
+      .to.be.an('object')
       .and.include.all.keys(['name', 'address', 'tags', 'range', 'friends']);
     expect(Object.keys(result)).to.have.lengthOf(5);
   });
@@ -299,8 +277,7 @@ describe('Test bulk objects filtering', () => {
     const fields = ['_id', 'guid'];
     const result = filterObjects(objects, fields);
 
-    expect(result).to.be.an('array')
-      .and.to.have.length(9);
+    expect(result).to.be.an('array').and.to.have.length(9);
 
     expect(result[0]).to.include.all.keys(...fields);
     expect(Object.keys(result[0])).to.have.lengthOf(fields.length);
@@ -313,7 +290,6 @@ describe('Test string filtering instead of object', () => {
     const fields = ['_id', 'guid'];
     const result = filterObject(input, fields);
 
-    expect(result).to.be.a('string')
-      .and.to.be.equal(input);
+    expect(result).to.be.a('string').and.to.be.equal(input);
   });
 });
